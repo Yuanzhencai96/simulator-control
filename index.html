@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://d-ais-ne-func-howtoguide.azurewebsites.net; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'" />
+  <title>SimGo — Simulation controller</title>
+  <meta name="description" content="Laerdal SimGo simulation controller. Select a manikin and run a scenario." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Noto+Sans&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SCREEN 1 — Setup
+       ══════════════════════════════════════════════════════════ -->
+  <div id="screen-setup" class="screen active" role="main" id="main">
+    <header class="setup-header">
+      <div class="setup-header-inner">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="brand-name">SimGo</h1>
+        <span class="brand-sep" aria-hidden="true">|</span>
+        <span class="brand-subtitle">Simulation controller</span>
+      </div>
+    </header>
+
+    <div class="setup-body">
+
+      <!-- Step 1: manikin selection -->
+      <section class="setup-step" aria-labelledby="step1-title">
+        <p class="step-num">Step 1</p>
+        <h2 id="step1-title" class="step-title">Select your manikin</h2>
+        <div class="manikin-grid" id="manikin-grid" role="radiogroup" aria-labelledby="step1-title"></div>
+      </section>
+
+      <!-- Step 2: scenario type -->
+      <section class="setup-step" aria-labelledby="step2-title">
+        <p class="step-num">Step 2</p>
+        <h2 id="step2-title" class="step-title">Simulation type</h2>
+        <div class="type-grid" id="type-grid" role="radiogroup" aria-labelledby="step2-title">
+
+          <button class="type-card" id="type-fly" data-type="fly"
+                  role="radio" aria-checked="false">
+            <span class="type-icon" aria-hidden="true">⚡</span>
+            <strong class="type-name">On the fly</strong>
+            <p class="type-desc">Full manual control. Adjust any parameter at any time with no pre-defined states.</p>
+          </button>
+
+          <button class="type-card" id="type-flex" data-type="flexible"
+                  role="radio" aria-checked="false">
+            <span class="type-icon" aria-hidden="true">📋</span>
+            <strong class="type-name">Flexible scenario</strong>
+            <p class="type-desc">Pre-set patient states you can advance through. Switch state on demand during the run.</p>
+          </button>
+
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="setup-footer">
+      <button class="btn-start" id="start-btn" disabled aria-disabled="true">
+        Start simulation
+        <span aria-hidden="true">→</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SCREEN 2 — Simulation (dark theme)
+       ══════════════════════════════════════════════════════════ -->
+  <div id="screen-sim" class="screen" hidden aria-hidden="true">
+
+    <!-- Top bar -->
+    <header class="sim-header" role="banner">
+      <div class="sim-header-left">
+        <span class="sim-patient-name" id="sim-patient-name">Healthy Patient</span>
+        <span class="sim-type-badge" id="sim-type-badge"></span>
+      </div>
+      <div class="sim-header-center">
+        <button class="sim-icon-btn" id="pause-btn" aria-label="Pause simulation" title="Pause">
+          <span id="pause-icon" aria-hidden="true">⏸</span>
+        </button>
+        <span class="sim-timer" id="sim-timer" aria-live="off" aria-label="Elapsed time">00:00:00</span>
+        <button class="sim-end-btn" id="end-btn">End</button>
+      </div>
+      <div class="sim-header-right">
+        <button class="sim-icon-btn" id="ai-btn" aria-label="Open AI assistant" title="Ask AI">
+          <span aria-hidden="true">💬</span>
+        </button>
+        <button class="sim-icon-btn" id="log-toggle-btn" aria-label="Toggle event log" title="Event log">
+          <span aria-hidden="true">📋</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main three-column layout -->
+    <div class="sim-layout">
+
+      <!-- Left: Event log -->
+      <aside class="sim-log" id="sim-log-panel" aria-label="Event log">
+        <div class="sim-log-header">
+          <h2 class="sim-log-title">Event log</h2>
+          <button class="sim-log-expand" id="log-expand-btn" aria-label="Expand event log">⤢</button>
+        </div>
+        <ul class="event-list" id="event-list" role="log" aria-live="polite" aria-label="Simulation events"></ul>
+      </aside>
+
+      <!-- Center: Manikin -->
+      <div class="sim-center" id="sim-center">
+        <div class="manikin-wrapper" id="manikin-wrapper" aria-label="Manikin control area">
+          <!-- SVG + control buttons injected by JS -->
+        </div>
+      </div>
+
+      <!-- Right: Vital signs -->
+      <aside class="sim-vitals" aria-label="Vital signs">
+        <div class="vital-card" id="vcard-rhythm">
+          <p class="vital-label">Rhythm</p>
+          <p class="vital-value" id="vval-rhythm">Sinus</p>
+          <svg class="ecg-wave" viewBox="0 0 120 32" aria-hidden="true">
+            <path id="ecg-path"
+              d="M0 16 L18 16 L22 16 L25 4 L29 28 L32 16 L38 16 L60 16 L63 4 L67 28 L70 16 L90 16 L93 4 L97 28 L100 16 L120 16"
+              stroke="currentColor" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <div class="vital-card" id="vcard-hr">
+          <p class="vital-label">HR</p>
+          <p class="vital-value" id="vval-hr">72</p>
+          <p class="vital-unit">bpm</p>
+        </div>
+        <div class="vital-card" id="vcard-bp">
+          <p class="vital-label">BP</p>
+          <p class="vital-value" id="vval-bp">120/80</p>
+          <p class="vital-unit">mmHg</p>
+        </div>
+        <div class="vital-card" id="vcard-rr">
+          <p class="vital-label">RR</p>
+          <p class="vital-value" id="vval-rr">14</p>
+          <p class="vital-unit">br/min</p>
+        </div>
+        <div class="vital-card" id="vcard-spo2">
+          <p class="vital-label">SpO<sub>2</sub></p>
+          <p class="vital-value" id="vval-spo2">98</p>
+          <p class="vital-unit">%</p>
+        </div>
+        <div class="vital-card" id="vcard-temp">
+          <p class="vital-label">Temp.</p>
+          <p class="vital-value" id="vval-temp">37.0</p>
+          <p class="vital-unit">°C</p>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Control panel: slides up when a body part is tapped -->
+    <div class="ctrl-panel" id="ctrl-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ctrl-panel-title">
+      <div class="ctrl-panel-header">
+        <h3 class="ctrl-panel-title" id="ctrl-panel-title">Controls</h3>
+        <button class="ctrl-panel-close" id="ctrl-panel-close" aria-label="Close control panel">✕</button>
+      </div>
+      <div class="ctrl-panel-body" id="ctrl-panel-body"></div>
+      <div class="ctrl-panel-footer">
+        <button class="btn-apply" id="ctrl-apply-btn">Apply</button>
+      </div>
+    </div>
+
+    <!-- AI assistant panel -->
+    <div class="ai-panel" id="ai-panel" hidden role="complementary" aria-label="AI assistant">
+      <div class="ai-panel-header">
+        <h3 class="ai-panel-title">How-to guide assistant</h3>
+        <button class="ctrl-panel-close" id="ai-panel-close" aria-label="Close assistant">✕</button>
+      </div>
+      <div class="ai-messages" id="ai-messages" role="log" aria-live="polite"></div>
+      <div class="ai-input-wrap">
+        <label for="ai-input" class="sr-only">Ask the assistant</label>
+        <textarea id="ai-input" class="ai-textarea" rows="1"
+                  placeholder="Ask about this manikin or scenario…" maxlength="1000"></textarea>
+        <button class="ai-send-btn" id="ai-send-btn" aria-label="Send">↑</button>
+      </div>
+    </div>
+
+  </div><!-- /screen-sim -->
+
+  <script src="manikins.js"></script>
+  <script src="marked.min.js"></script>
+  <script src="purify.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
