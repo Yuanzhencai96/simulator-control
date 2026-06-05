@@ -16,9 +16,32 @@
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <!-- ══════════════════════════════════════════════════════════
+       SCREEN 0 — Password gate
+       ══════════════════════════════════════════════════════════ -->
+  <div id="screen-gate" class="screen active" role="main">
+    <div class="gate-wrap">
+      <div class="gate-card">
+        <span class="brand-dot gate-dot" aria-hidden="true"></span>
+        <h1 class="gate-title">SimGo</h1>
+        <p class="gate-sub">Simulation controller</p>
+        <form id="gate-form" novalidate>
+          <label for="gate-password" class="gate-label">Password</label>
+          <input type="password" id="gate-password" class="gate-input"
+                 autocomplete="current-password" autofocus
+                 placeholder="Enter password" />
+          <p class="gate-error" id="gate-error" role="alert" hidden>
+            Incorrect password. Please try again.
+          </p>
+          <button type="submit" class="btn-gate">Enter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
        SCREEN 1 — Setup
        ══════════════════════════════════════════════════════════ -->
-  <div id="screen-setup" class="screen active" role="main" id="main">
+  <div id="screen-setup" class="screen" hidden role="main" id="main">
     <header class="setup-header">
       <div class="setup-header-inner">
         <span class="brand-dot" aria-hidden="true"></span>

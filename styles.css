@@ -75,6 +75,58 @@ body {
 .screen[hidden] { display: none; }
 
 /* ════════════════════════════════════════════════════════════
+   GATE SCREEN
+   ════════════════════════════════════════════════════════════ */
+#screen-gate {
+  background: var(--life-bg-subtle);
+  align-items: center;
+  justify-content: center;
+}
+.gate-wrap { width: 100%; max-width: 22rem; padding: var(--s-200); }
+.gate-card {
+  background: #fff;
+  border: 1px solid var(--life-border-default);
+  border-radius: var(--r-l);
+  padding: var(--s-400);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-100);
+}
+.gate-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--life-primary-500); margin-bottom: var(--s-100);
+}
+.gate-title { font-size: 1.75rem; font-weight: 700; color: var(--life-primary-800); }
+.gate-sub   { font-size: 0.9375rem; color: var(--life-text-subtle); margin-bottom: var(--s-200); }
+.gate-card form { width: 100%; display: flex; flex-direction: column; gap: var(--s-150); }
+.gate-label { font-size: 0.875rem; font-weight: 700; color: #1a1a1a; }
+.gate-input {
+  width: 100%;
+  font-family: inherit; font-size: 1rem;
+  border: 1px solid var(--life-border-default);
+  border-radius: var(--r-s);
+  padding: 0.55em 0.75em;
+  transition: border-color 0.15s ease;
+}
+.gate-input:focus { outline: none; border-color: var(--life-primary-500); box-shadow: 0 0 0 3px rgba(46,127,161,0.18); }
+.gate-input.shake { animation: shake 0.35s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60%  { transform: translateX(-6px); }
+  40%,80%  { transform: translateX(6px); }
+}
+.gate-error { font-size: 0.875rem; color: var(--life-critical-500); margin: 0; }
+.btn-gate {
+  background: var(--life-primary-500); color: #fff;
+  border: none; border-radius: var(--r-s);
+  padding: 0.65em 1em; font-family: inherit;
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: background 0.15s ease;
+  margin-top: var(--s-100);
+}
+.btn-gate:hover { background: var(--life-primary-700); }
+.btn-gate:disabled { background: var(--life-border-default); cursor: not-allowed; }
+
+/* ════════════════════════════════════════════════════════════
    SETUP SCREEN
    ════════════════════════════════════════════════════════════ */
 #screen-setup {

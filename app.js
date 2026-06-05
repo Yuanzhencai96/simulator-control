@@ -4,6 +4,74 @@
 var API_URL = 'https://d-ais-ne-func-howtoguide.azurewebsites.net/api/agents/how-to-guide-agent/run';
 /* API_KEY is injected by config.js which is listed in .gitignore */
 
+/* ── Password gate ────────────────────────────────────────────
+   Only the SHA-256 hash is stored here — never the plaintext.
+   ─────────────────────────────────────────────────────────── */
+var PW_HASH = 'c329207d1a8395b3cb84f5270c3963a066a2d9cfed2e02b462417f36386bce1f';
+var SESSION_KEY = 'simgo_auth';
+
+function sha256(str) {
+  var buf = new TextEncoder().encode(str);
+  return crypto.subtle.digest('SHA-256', buf).then(function (hash) {
+    return Array.from(new Uint8Array(hash))
+      .map(function (b) { return b.toString(16).padStart(2, '0'); })
+      .join('');
+  });
+}
+
+function initGate() {
+  /* Already authenticated this session */
+  if (sessionStorage.getItem(SESSION_KEY) === '1') {
+    showSetup();
+    return;
+  }
+
+  var form  = document.getElementById('gate-form');
+  var input = document.getElementById('gate-password');
+  var error = document.getElementById('gate-error');
+  var btn   = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var val = input.value;
+    if (!val) { return; }
+
+    btn.disabled = true;
+    sha256(val).then(function (hash) {
+      if (hash === PW_HASH) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        showSetup();
+      } else {
+        error.hidden = false;
+        input.value = '';
+        input.classList.remove('shake');
+        /* Trigger reflow so animation re-runs on repeated wrong attempts */
+        void input.offsetWidth;
+        input.classList.add('shake');
+        input.focus();
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function showSetup() {
+  var gate  = document.getElementById('screen-gate');
+  var setup = document.getElementById('screen-setup');
+  gate.hidden = true;
+  gate.classList.remove('active');
+  setup.hidden = false;
+  setup.classList.add('active');
+  initSetup();
+}
+
+function switchScreen(name) {
+  document.getElementById('screen-setup').hidden = (name !== 'setup');
+  document.getElementById('screen-setup').classList.toggle('active', name === 'setup');
+  document.getElementById('screen-sim').hidden   = (name !== 'sim');
+  document.getElementById('screen-sim').setAttribute('aria-hidden', name !== 'sim' ? 'true' : 'false');
+}
+
 /* ── App state ────────────────────────────────────────────── */
 var app = {
   manikin:     null,   // selected MANIKINS entry
@@ -126,13 +194,7 @@ function startSimulation() {
   startTimer();
 }
 
-/* ── Screen switch ────────────────────────────────────────── */
-function switchScreen(name) {
-  el('screen-setup').hidden = (name !== 'setup');
-  el('screen-setup').classList.toggle('active', name === 'setup');
-  el('screen-sim').hidden   = (name !== 'sim');
-  el('screen-sim').setAttribute('aria-hidden', name !== 'sim' ? 'true' : 'false');
-}
+/* switchScreen defined above in the gate section */
 
 /* ── Build simulation UI ─────────────────────────────────── */
 
@@ -597,4 +659,4 @@ function sendAiMessage() {
 }
 
 /* ── Boot ─────────────────────────────────────────────────── */
-document.addEventListener('DOMContentLoaded', initSetup);
+document.addEventListener('DOMContentLoaded', initGate);
